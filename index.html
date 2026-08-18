@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Trial Lesson</title>
+  <style>
+    :root{
+      --bg:#f8f5ef;
+      --paper:#fffdf8;
+      --ink:#2f302c;
+      --muted:#7c7c73;
+      --sage:#dfe8df;
+      --blue:#dfe7ee;
+      --beige:#eee5d8;
+      --line:#d9d4cb;
+      --accent:#6f7c70;
+      --danger:#8e5d5d;
+      --ok:#657765;
+      --shadow:0 10px 28px rgba(57,53,47,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:var(--bg);
+      line-height:1.55;
+    }
+    h1,h2,h3{
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight:500;
+      line-height:1.08;
+      margin:0;
+    }
+    h1{font-size:clamp(3rem,8vw,7rem)}
+    h2{font-size:clamp(2.2rem,5vw,4.8rem)}
+    h3{font-size:1.35rem}
+    p{margin:.5rem 0 1rem}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer}
+    .progress-wrap{
+      position:fixed; top:0; left:0; right:0; height:4px;
+      z-index:1000; background:rgba(255,255,255,.4)
+    }
+    .progress{height:100%; width:0; background:var(--accent); transition:width .15s ease}
+    .dots{
+      position:fixed; right:20px; top:50%; transform:translateY(-50%);
+      z-index:999; display:flex; flex-direction:column; gap:8px;
+      background:rgba(255,253,248,.75); backdrop-filter:blur(8px);
+      border:1px solid rgba(217,212,203,.8); border-radius:999px; padding:10px 8px;
+    }
+    .dots a{
+      width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+      text-decoration:none; color:var(--muted); font-size:.72rem;
+      transition:.2s;
+    }
+    .dots a.active{background:var(--ink); color:white}
+    .top-tools{
+      position:fixed; left:18px; top:16px; z-index:1001;
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .tool-btn{
+      border:1px solid var(--line); background:rgba(255,253,248,.85);
+      backdrop-filter:blur(8px); padding:9px 12px; border-radius:999px;
+      box-shadow:0 4px 16px rgba(0,0,0,.04); color:var(--ink);
+    }
+    .tool-btn.active{background:var(--ink); color:white}
+    .save-toast{
+      position:fixed; right:24px; bottom:24px; z-index:1200;
+      background:var(--ink); color:white; padding:11px 15px;
+      border-radius:999px; opacity:0; transform:translateY(8px); pointer-events:none;
+      transition:.2s ease; font-size:.9rem;
+    }
+    .save-toast.show{opacity:1; transform:none}
+    .slide{
+      min-height:86vh;
+      padding:clamp(76px,9vw,130px) clamp(22px,8vw,120px);
+      border-bottom:1px solid var(--line);
+      display:flex; align-items:center;
+      scroll-margin-top:20px;
+    }
+    .slide:nth-of-type(3n+1){background:var(--paper)}
+    .slide:nth-of-type(3n+2){background:#f5f2ea}
+    .slide:nth-of-type(3n+3){background:#f6f7f3}
+    .inner{max-width:960px; width:100%; margin:0 auto}
+    .section-no{
+      font-size:.78rem; letter-spacing:.15em; text-transform:uppercase;
+      color:var(--muted); margin-bottom:20px
+    }
+    .lede{font-size:clamp(1.05rem,2vw,1.35rem); color:#565650; max-width:720px}
+    .muted{color:var(--muted)}
+    .scroll-hint{margin-top:60px; font-size:.95rem; color:var(--muted)}
+    .grid{display:grid; gap:18px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{
+      background:rgba(255,255,255,.66);
+      border:1px solid var(--line);
+      border-radius:22px;
+      padding:22px;
+      box-shadow:var(--shadow);
+    }
+    .question{margin-top:28px}
+    label{display:block; font-weight:600; margin-bottom:8px}
+    input[type="text"], textarea{
+      width:100%; border:1px solid var(--line); background:#fffdfa;
+      padding:14px 15px; border-radius:14px; outline:none; color:var(--ink);
+      transition:.2s;
+    }
+    input[type="text"]:focus, textarea:focus{
+      border-color:#a9b3aa; box-shadow:0 0 0 4px rgba(111,124,112,.08)
+    }
+    textarea{min-height:110px; resize:vertical}
+    .prompts,.choice-row,.words{
+      display:flex; flex-wrap:wrap; gap:9px; margin-top:10px
+    }
+    .chip,.choice{
+      border:1px solid var(--line); background:var(--paper);
+      padding:10px 13px; border-radius:999px; color:var(--ink);
+      transition:.18s;
+    }
+    .chip:hover,.choice:hover{transform:translateY(-1px); border-color:#aaa59d}
+    .choice.selected{background:var(--ink); color:#fff; border-color:var(--ink)}
+    .word-note{
+      display:inline-block; padding:2px 6px; border-bottom:1px dashed var(--accent);
+      position:relative; cursor:help;
+    }
+    .word-note .tip{
+      position:absolute; left:0; bottom:130%; background:var(--ink); color:white;
+      padding:6px 8px; border-radius:8px; font-size:.8rem; white-space:nowrap;
+      opacity:0; pointer-events:none; transition:.15s;
+    }
+    .word-note:hover .tip,.word-note:focus .tip{opacity:1}
+    .option-list{display:grid; gap:9px; margin-top:12px}
+    .option{
+      border:1px solid var(--line); background:var(--paper);
+      padding:13px 15px; border-radius:14px; text-align:left; transition:.18s;
+    }
+    .option.selected{background:var(--sage); border-color:#aebcaf}
+    .option.correct{background:#e4ece3; border-color:#9eaf9e}
+    .option.wrong{background:#f1e4e4; border-color:#c8aaaa}
+    .teacher-only{display:none}
+    body.teacher .teacher-only{display:block}
+    .teacher-panel{
+      margin-top:18px; padding:15px; border-radius:14px; background:#efe7d9;
+      border:1px solid #d7c9b4; font-size:.92rem
+    }
+    .teacher-note-input{margin-top:10px}
+    .teacher-meta{
+      margin-top:8px; font-size:.78rem; color:var(--muted); letter-spacing:.04em
+    }
+    .sentence-builder{margin-top:14px}
+    .tokens,.answer-zone{display:flex; flex-wrap:wrap; gap:8px; min-height:50px}
+    .tokens{margin-bottom:10px}
+    .token{
+      border:1px solid var(--line); background:var(--paper); padding:9px 12px;
+      border-radius:12px
+    }
+    .token.used{opacity:.35; pointer-events:none}
+    .answer-zone{
+      border:1px dashed #aaa69e; padding:11px; border-radius:14px; background:rgba(255,255,255,.45)
+    }
+    .small-btn{
+      margin-top:10px; border:1px solid var(--line); background:var(--paper);
+      padding:9px 12px; border-radius:12px
+    }
+    .summary-list{display:grid; gap:12px; margin-top:18px}
+    .summary-item{padding:14px 0; border-bottom:1px solid var(--line)}
+    .status{font-size:.82rem; padding:4px 8px; border-radius:999px; display:inline-block}
+    .status.ok{background:#e3ece2}
+    .status.attn{background:#f2e3e3}
+    .status.skip{background:#ece9e2}
+    .teacher-summary{display:none}
+    body.teacher .teacher-summary.show{display:block}
+    .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:22px}
+    .primary{
+      border:none; background:var(--ink); color:white; padding:12px 16px;
+      border-radius:999px
+    }
+    .secondary{
+      border:1px solid var(--line); background:var(--paper); color:var(--ink);
+      padding:12px 16px; border-radius:999px
+    }
+    .danger{color:#fff; background:var(--danger); border:none}
+    .word-counter{text-align:right; color:var(--muted); font-size:.82rem; margin-top:5px}
+    .two-col-text{columns:2 320px; column-gap:42px}
+    .hidden{display:none!important}
+    .fade{opacity:0; transform:translateY(14px); transition:.55s ease}
+    .fade.in{opacity:1; transform:none}
+    .divider{height:1px;background:var(--line);margin:26px 0}
+    @media(max-width:800px){
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .dots{display:none}
+      .slide{padding:88px 20px 70px; min-height:78vh}
+      .top-tools{left:10px;right:10px}
+      h1{font-size:3.3rem}
+      h2{font-size:2.7rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-wrap"><div class="progress" id="progress"></div></div>
+  <div class="top-tools">
+    <button class="tool-btn" id="teacherToggle">Teacher mode</button>
+    <button class="tool-btn teacher-only" id="summaryToggle">Teacher summary</button>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="save-toast" id="saveToast">Answers saved automatically ✓</div>
+
+  <main id="lesson"></main>
+
+  <script>
+  const STORAGE_KEY = "englishTrialLesson_v1";
+
+  const data = {
+    vocabulary: [
+      {id:"v1", word:"crowded", options:["very quiet","full of people","very expensive"], correct:1, level:"A2", topic:"basic vocabulary"},
+      {id:"v2", word:"tired", options:["needing rest","very happy","very hungry"], correct:0, level:"A1", topic:"basic vocabulary"},
+      {id:"v3", word:"improve", options:["make something better","stop doing something","forget something"], correct:0, level:"A2", topic:"basic vocabulary"},
+      {id:"v4", word:"usually", options:["never","most of the time","right now"], correct:1, level:"A1", topic:"basic vocabulary"},
+      {id:"v5", word:"independent", options:["able to do things without help","very tired","easy to understand"], correct:0, level:"B1", topic:"basic vocabulary"},
+      {id:"v6", word:"afford", options:["have enough money for something","remember something","travel somewhere"], correct:0, level:"B1", topic:"basic vocabulary"}
+    ],
+    grammar: [
+      {id:"g1", q:["She work in an office.","She works in an office."], correct:1, topic:"Present Simple — 3rd person", level:"A1"},
+      {id:"g2", q:["I go there yesterday.","I went there yesterday."], correct:1, topic:"Past Simple", level:"A2"},
+      {id:"g3", q:["I've lived here for three years.","I live here since three years."], correct:0, topic:"for / since", level:"A2"},
+      {id:"g4", q:["If I have time, I'll call you.","If I'll have time, I'll call you."], correct:0, topic:"Conditionals", level:"B1"},
+      {id:"g5", q:["I don't have any time today.","I don't have no time today."], correct:0, topic:"Negatives", level:"A2"}
+    ],
+    gaps: [
+      {id:"fg1", text:"I usually ___ coffee in the morning.", options:["drink","drinks","drinking"], correct:0, topic:"Present Simple", level:"A1"},
+      {id:"fg2", text:"Yesterday we ___ to a new restaurant.", options:["go","went","gone"], correct:1, topic:"Past Simple", level:"A2"},
+      {id:"fg3", text:"I've known her ___ five years.", options:["since","for","from"], correct:1, topic:"for / since", level:"A2"},
+      {id:"fg4", text:"If the weather is nice, we ___ to the park.", options:["go","will go","went"], correct:1, topic:"Conditionals", level:"B1"}
+    ],
+    readingText: `Last year, Emma moved from a small town to Amsterdam because she got a new job. At first, she was excited, but living in a new city wasn't always easy. She didn't know many people, and she sometimes felt lonely after work.
+
+A few months later, she joined a local running club. She started meeting people every Saturday morning and soon made several friends. Now they often go for coffee after running or explore different parts of the city together.
+
+Emma still misses her family and old friends, but she says moving helped her become more independent. She also started learning Dutch, although she usually speaks English at work. Her next goal is to have a simple conversation in Dutch without switching to English.`,
+    sentenceBuilders: [
+      {id:"sb1", tokens:["usually","at weekends","my friends","I","meet"], answer:"I usually meet my friends at weekends", topic:"word order", level:"A1"},
+      {id:"sb2", tokens:["last night","watched","we","a film","at home"], answer:"We watched a film at home last night", topic:"word order", level:"A2"},
+      {id:"sb3", tokens:["English","I've","for","been","studying","about","three years"], answer:"I've been studying English for about three years", topic:"word order", level:"B1"}
+    ],
+    fixes: [
+      {id:"fx1", text:"I am agree with you.", answer:"I agree with you.", topic:"Verb pattern", level:"A2"},
+      {id:"fx2", text:"She don't like coffee.", answer:"She doesn't like coffee.", topic:"Present Simple — 3rd person", level:"A1"},
+      {id:"fx3", text:"Yesterday I have seen my friend.", answer:"Yesterday I saw my friend.", topic:"Past Simple", level:"A2"},
+      {id:"fx4", text:"I have been here since three years.", answer:"I have been here for three years.", topic:"for / since", level:"A2"}
+    ]
+  };
+
+  let state = loadState();
+  let saveTimer = null;
+
+  function defaultState(){
+    return {
+      sessionStarted:new Date().toISOString(),
+      about:{name:"",city:"",workStudy:"",freeTime:"",whyEnglish:""},
+      quick:{coffeeTea:"",cityNature:"",filmsSeries:"",summerWinter:"",morningNight:"",explain:""},
+      vocab:{}, grammar:{}, gaps:{},
+      reading:{q1:"",q2:"",q3:"",q4:"",q5:""},
+      builders:{},
+      fixes:{},
+      writing:"",
+      challenge:{answer:"", skipped:false},
+      teacherNotes:{}
+    }
+  }
+
+  function loadState(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      return raw ? {...defaultState(), ...JSON.parse(raw)} : defaultState();
+    }catch(e){ return defaultState(); }
+  }
+
+  function saveState(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    const t=document.getElementById("saveToast");
+    t.classList.add("show");
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(()=>t.classList.remove("show"),1000);
+  }
+
+  function esc(s=""){
+    return String(s).replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;" }[m]));
+  }
+
+  const sections = [
+    ["hello","Hello"],
+    ["about","About You"],
+    ["choices","Quick Choices"],
+    ["vocab","Vocabulary"],
+    ["grammar","Which sounds right?"],
+    ["gaps","Complete the sentence"],
+    ["reading","Reading"],
+    ["readingq","Reading Questions"],
+    ["build","Sentence Building"],
+    ["fix","Fix the sentence"],
+    ["writing","Short Writing"],
+    ["challenge","A Little Challenge"],
+    ["check","Check Your Answers"],
+    ["teacher","Teacher Summary"],
+    ["final","Finish"]
+  ];
+
+  function teacherMeta(level, topic){
+    return `<div class="teacher-meta teacher-only">Level: ${esc(level)} · Focus: ${esc(topic)}</div>`;
+  }
+
+  function render(){
+    const main=document.getElementById("lesson");
+    main.innerHTML = `
+      <section class="slide fade" id="hello"><div class="inner">
+        <div class="section-no">01 · welcome</div>
+        <h1>Hello 👋</h1>
+        <p class="lede">Let's see what English you already know.</p>
+        <p>No pressure. Just answer what you can.</p>
+        <p class="muted">You can always say “I don't know yet.”</p>
+        <div class="scroll-hint">↓ &nbsp; Scroll to start</div>
+      </div></section>
+
+      <section class="slide fade" id="about"><div class="inner">
+        <div class="section-no">02 · about you</div>
+        <h2>A little about you</h2>
+        ${textQ("What's your name?","about.name",state.about.name)}
+        ${textQ("Where do you live?","about.city",state.about.city)}
+        ${textQ("Do you work or study?","about.workStudy",state.about.workStudy)}
+        ${textAreaQ("What do you like doing in your free time?","about.freeTime",state.about.freeTime)}
+        ${textAreaQ("Why are you learning English?","about.whyEnglish",state.about.whyEnglish)}
+        <div class="prompts">
+          ${["travel","work","studies","films","communication","moving abroad","just for myself"].map(x=>`<button class="chip prompt-insert" data-target="about.whyEnglish" data-text="${x}">${x}</button>`).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="choices"><div class="inner">
+        <div class="section-no">03 · quick choices</div>
+        <h2>Choose what sounds like you</h2>
+        <p class="lede">I usually prefer…</p>
+        ${pairChoice("coffeeTea","coffee","tea")}
+        ${pairChoice("cityNature","city","nature")}
+        ${pairChoice("filmsSeries","films","series")}
+        ${pairChoice("summerWinter","summer","winter")}
+        ${pairChoice("morningNight","morning","night")}
+        ${textAreaQ("Choose one and explain why.","quick.explain",state.quick.explain,"I prefer ___ because…")}
+        <div class="words">
+          ${["relaxing — расслабляющий","interesting — интересный","beautiful — красивый","easy — простой","fun — весёлый"].map(x=>`<span class="chip">${x}</span>`).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="vocab"><div class="inner">
+        <div class="section-no">04 · words & meaning</div>
+        <h2>Words & meaning</h2>
+        <p class="lede">Choose the best meaning.</p>
+        <div class="grid grid-2">
+          ${data.vocabulary.map((v,i)=>objectiveCard("vocab",v.id,v.word,v.options,state.vocab[v.id],v.correct,v.level,v.topic)).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="grammar"><div class="inner">
+        <div class="section-no">05 · which sounds right?</div>
+        <h2>Which sentence sounds right?</h2>
+        <div class="grid">
+          ${data.grammar.map((g,i)=>objectiveCard("grammar",g.id,`${i+1}.`,g.q,state.grammar[g.id],g.correct,g.level,g.topic)).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="gaps"><div class="inner">
+        <div class="section-no">06 · quick practice</div>
+        <h2>Complete the sentence</h2>
+        <div class="grid">
+          ${data.gaps.map((g,i)=>objectiveCard("gaps",g.id,g.text,g.options,state.gaps[g.id],g.correct,g.level,g.topic)).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="reading"><div class="inner">
+        <div class="section-no">07 · reading</div>
+        <h2>A new city</h2>
+        <div class="card" style="margin-top:28px">
+          <div class="two-col-text" style="font-size:1.08rem">
+            ${readingHtml()}
+          </div>
+        </div>
+        <p class="muted" style="margin-top:14px">Hover over the underlined words if you need help.</p>
+      </div></section>
+
+      <section class="slide fade" id="readingq"><div class="inner">
+        <div class="section-no">08 · reading questions</div>
+        <h2>Let's talk about the text</h2>
+        ${readingQuestions()}
+      </div></section>
+
+      <section class="slide fade" id="build"><div class="inner">
+        <div class="section-no">09 · sentence building</div>
+        <h2>Build the sentence</h2>
+        <p class="lede">Click the words in the correct order.</p>
+        <div class="grid">
+          ${data.sentenceBuilders.map((b,i)=>builderCard(b,i)).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="fix"><div class="inner">
+        <div class="section-no">10 · one step further</div>
+        <h2>Can you fix it?</h2>
+        <div class="grid grid-2">
+          ${data.fixes.map(f=>fixCard(f)).join("")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="writing"><div class="inner">
+        <div class="section-no">11 · writing</div>
+        <h2>A few sentences about you</h2>
+        <p class="lede">Write 4–6 sentences about your usual weekend.</p>
+        <div class="card" style="margin-top:24px">
+          <div class="prompts">
+            ${["Where?","Who with?","What do you do?","What do you like?","Is every weekend the same?"].map(x=>`<span class="chip">${x}</span>`).join("")}
+          </div>
+          <div class="words" style="margin:16px 0">
+            ${["At weekends, I usually…","Sometimes I…","I like…","I don't usually…","Last weekend…"].map(x=>`<span class="chip">${x}</span>`).join("")}
+          </div>
+          <textarea data-path="writing" id="writingText">${esc(state.writing)}</textarea>
+          <div class="word-counter" id="wordCounter">${countWords(state.writing)} words</div>
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="challenge"><div class="inner">
+        <div class="section-no">12 · a little challenge</div>
+        <h2>Want a little challenge?</h2>
+        <p class="lede">Try it if you can.</p>
+        <div class="card" style="margin-top:24px">
+          <h3>Do you think it's better to live in a big city or a small town?</h3>
+          <div class="words" style="margin:16px 0">
+            ${["In my opinion…","One advantage is…","However…","For me personally…"].map(x=>`<span class="chip">${x}</span>`).join("")}
+          </div>
+          <textarea data-path="challenge.answer" ${state.challenge.skipped?"disabled":""}>${esc(state.challenge.answer)}</textarea>
+          <div class="actions">
+            <button class="secondary" id="skipChallenge">${state.challenge.skipped ? "Skipped ✓" : "Skip"}</button>
+          </div>
+          ${teacherMeta("B1","extended writing")}
+        </div>
+      </div></section>
+
+      <section class="slide fade" id="check"><div class="inner">
+        <div class="section-no">13 · review</div>
+        <h2>Let's check what you've done</h2>
+        <p class="lede">Your answers are saved here. Teacher mode can show answer keys and notes.</p>
+        <div id="checkSummary" class="summary-list"></div>
+      </div></section>
+
+      <section class="slide fade" id="teacher"><div class="inner">
+        <div class="section-no">14 · teacher</div>
+        <h2>Teacher summary</h2>
+        <p class="lede">A compact view of what happened in this lesson.</p>
+        <div class="teacher-summary" id="teacherSummary"></div>
+        <div class="teacher-only muted" id="teacherHint">Use the “Teacher summary” button in the top-left corner.</div>
+      </div></section>
+
+      <section class="slide fade" id="final"><div class="inner">
+        <div class="section-no">15 · done</div>
+        <h2>That's all for today.</h2>
+        <p class="lede">Nice work 👋</p>
+        <button class="secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
+      </div></section>
+    `;
+
+    bindAll();
+    updateCheckSummary();
+    updateTeacherSummary();
+    updateDots();
+    observeSections();
+  }
+
+  function textQ(label,path,val,placeholder=""){
+    return `<div class="question"><label>${label}</label><input type="text" data-path="${path}" value="${esc(val)}" placeholder="${esc(placeholder)}"></div>`;
+  }
+  function textAreaQ(label,path,val,placeholder=""){
+    return `<div class="question"><label>${label}</label><textarea data-path="${path}" placeholder="${esc(placeholder)}">${esc(val)}</textarea></div>`;
+  }
+  function pairChoice(key,a,b){
+    const val=state.quick[key];
+    return `<div class="question">
+      <div class="choice-row">
+        <button class="choice pair ${val===a?"selected":""}" data-key="${key}" data-value="${a}">${a}</button>
+        <button class="choice pair ${val===b?"selected":""}" data-key="${key}" data-value="${b}">${b}</button>
+      </div>
+    </div>`;
+  }
+  function objectiveCard(section,id,title,options,selected,correct,level,topic){
+    return `<div class="card">
+      <h3>${esc(title)}</h3>
+      <div class="option-list">
+        ${options.map((o,i)=>`<button class="option objective ${selected===i?"selected":""}" data-section="${section}" data-id="${id}" data-index="${i}">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join("")}
+      </div>
+      ${teacherMeta(level,topic)}
+      <div class="teacher-panel teacher-only" data-answer-panel="${section}.${id}"></div>
+    </div>`;
+  }
+  function readingHtml(){
+    return esc(data.readingText)
+      .replaceAll("lonely", `<span class="word-note" tabindex="0">lonely<span class="tip">одиноко</span></span>`)
+      .replaceAll("independent", `<span class="word-note" tabindex="0">independent<span class="tip">самостоятельный</span></span>`)
+      .replaceAll("goal", `<span class="word-note" tabindex="0">goal<span class="tip">цель</span></span>`)
+      .replace(/\n\n/g,"</p><p>")
+      .replace(/^/,"<p>").replace(/$/,"</p>");
+  }
+  function readingQuestions(){
+    return `
+      <div class="grid">
+        ${objectiveCard("reading","q1","1. Why did Emma move to Amsterdam?",["to study","for a new job","because of her family"],state.reading.q1?Number(state.reading.q1):undefined,1,"A2","reading details")}
+        <div class="card">
+          <h3>2. What helped her meet new people?</h3>
+          <input type="text" data-path="reading.q2" value="${esc(state.reading.q2)}">
+          ${teacherMeta("A2","reading details")}
+        </div>
+        ${objectiveCard("reading","q3","3. True or false? Emma speaks Dutch at work every day.",["True","False"],state.reading.q3?Number(state.reading.q3):undefined,1,"A2","reading details")}
+        ${textAreaCard("4. How did moving change Emma?","reading.q4",state.reading.q4,"A2","reading comprehension")}
+        ${textAreaCard("5. Would you like to move to a new city? Why / why not?","reading.q5",state.reading.q5,"B1","extended response","I would / wouldn't because…")}
+      </div>`;
+  }
+  function textAreaCard(title,path,val,level,topic,placeholder=""){
+    return `<div class="card"><h3>${title}</h3><textarea data-path="${path}" placeholder="${esc(placeholder)}">${esc(val)}</textarea>${teacherMeta(level,topic)}</div>`;
+  }
+  function builderCard(b,i){
+    const current=state.builders[b.id] || [];
+    return `<div class="card">
+      <h3>${i+1}.</h3>
+      <div class="sentence-builder" data-builder="${b.id}">
+        <div class="tokens">
+          ${b.tokens.map((t,idx)=>`<button class="token source-token ${current.includes(idx)?"used":""}" data-id="${b.id}" data-index="${idx}">${esc(t)}</button>`).join("")}
+        </div>
+        <div class="answer-zone" data-zone="${b.id}">
+          ${current.map(idx=>`<button class="token chosen-token" data-id="${b.id}" data-index="${idx}">${esc(b.tokens[idx])}</button>`).join("")}
+        </div>
+        <button class="small-btn reset-builder" data-id="${b.id}">Reset sentence</button>
+      </div>
+      ${teacherMeta(b.level,b.topic)}
+      <div class="teacher-panel teacher-only" data-builder-answer="${b.id}"></div>
+    </div>`;
+  }
+  function fixCard(f){
+    return `<div class="card"><h3>${esc(f.text)}</h3><input type="text" data-path="fixes.${f.id}" value="${esc(state.fixes[f.id]||"")}" placeholder="Your answer">${teacherMeta(f.level,f.topic)}
+      <div class="teacher-panel teacher-only"><strong>Answer:</strong> ${esc(f.answer)}</div></div>`;
+  }
+  function countWords(s){ return (s.trim().match(/\S+/g)||[]).length; }
+
+  function setPath(path,value){
+    const p=path.split(".");
+    let ref=state;
+    for(let i=0;i<p.length-1;i++){
+      if(typeof ref[p[i]]!=="object" || ref[p[i]]===null) ref[p[i]]={};
+      ref=ref[p[i]];
+    }
+    ref[p[p.length-1]]=value;
+  }
+  function getPath(path){
+    return path.split(".").reduce((a,k)=>a?.[k],state);
+  }
+
+  function bindAll(){
+    document.querySelectorAll("[data-path]").forEach(el=>{
+      el.addEventListener("input",e=>{
+        setPath(el.dataset.path,e.target.value);
+        if(el.id==="writingText") document.getElementById("wordCounter").textContent=countWords(e.target.value)+" words";
+        saveState(); updateCheckSummary(); updateTeacherSummary();
+      });
+    });
+
+    document.querySelectorAll(".prompt-insert").forEach(btn=>btn.addEventListener("click",()=>{
+      const path=btn.dataset.target, cur=getPath(path)||"";
+      const next=(cur?cur.replace(/\s+$/,"")+", ":"")+btn.dataset.text;
+      setPath(path,next);
+      const el=document.querySelector(`[data-path="${path}"]`);
+      if(el) el.value=next;
+      saveState(); updateCheckSummary();
+    }));
+
+    document.querySelectorAll(".pair").forEach(btn=>btn.addEventListener("click",()=>{
+      state.quick[btn.dataset.key]=btn.dataset.value;
+      document.querySelectorAll(`.pair[data-key="${btn.dataset.key}"]`).forEach(x=>x.classList.remove("selected"));
+      btn.classList.add("selected");
+      saveState(); updateCheckSummary();
+    }));
+
+    document.querySelectorAll(".objective").forEach(btn=>btn.addEventListener("click",()=>{
+      const s=btn.dataset.section, id=btn.dataset.id, idx=Number(btn.dataset.index);
+      if(s==="reading") state.reading[id]=String(idx);
+      else state[s][id]=idx;
+      document.querySelectorAll(`.objective[data-section="${s}"][data-id="${id}"]`).forEach(x=>x.classList.remove("selected"));
+      btn.classList.add("selected");
+      saveState(); updateTeacherPanels(); updateCheckSummary(); updateTeacherSummary();
+    }));
+
+    document.querySelectorAll(".source-token").forEach(btn=>btn.addEventListener("click",()=>{
+      const id=btn.dataset.id, idx=Number(btn.dataset.index);
+      state.builders[id]=state.builders[id]||[];
+      if(!state.builders[id].includes(idx)) state.builders[id].push(idx);
+      saveState(); render();
+      document.getElementById("build").scrollIntoView({block:"center"});
+    }));
+
+    document.querySelectorAll(".chosen-token").forEach(btn=>btn.addEventListener("click",()=>{
+      const id=btn.dataset.id, idx=Number(btn.dataset.index);
+      state.builders[id]=(state.builders[id]||[]).filter(x=>x!==idx);
+      saveState(); render();
+      document.getElementById("build").scrollIntoView({block:"center"});
+    }));
+
+    document.querySelectorAll(".reset-builder").forEach(btn=>btn.addEventListener("click",()=>{
+      state.builders[btn.dataset.id]=[];
+      saveState(); render();
+      document.getElementById("build").scrollIntoView({block:"center"});
+    }));
+
+    document.getElementById("skipChallenge").addEventListener("click",()=>{
+      state.challenge.skipped=!state.challenge.skipped;
+      if(state.challenge.skipped) state.challenge.answer="";
+      saveState(); render();
+      document.getElementById("challenge").scrollIntoView({block:"center"});
+    });
+
+    updateTeacherPanels();
+  }
+
+  function updateTeacherPanels(){
+    data.vocabulary.forEach(v=>fillObjPanel("vocab",v));
+    data.grammar.forEach(g=>fillObjPanel("grammar",g,true));
+    data.gaps.forEach(g=>fillObjPanel("gaps",g));
+    fillObjPanel("reading",{id:"q1",options:["to study","for a new job","because of her family"],correct:1,topic:"reading details"});
+    fillObjPanel("reading",{id:"q3",options:["True","False"],correct:1,topic:"reading details"});
+    data.sentenceBuilders.forEach(b=>{
+      const el=document.querySelector(`[data-builder-answer="${b.id}"]`);
+      if(!el)return;
+      const built=(state.builders[b.id]||[]).map(i=>b.tokens[i]).join(" ");
+      el.innerHTML=`<strong>Student:</strong> ${esc(built||"—")}<br><strong>Answer:</strong> ${esc(b.answer)}`;
+    });
+  }
+  function fillObjPanel(section,item,grammarMode=false){
+    const el=document.querySelector(`[data-answer-panel="${section}.${item.id}"]`);
+    if(!el)return;
+    let sel = section==="reading" ? (state.reading[item.id]!==""?Number(state.reading[item.id]):undefined) : state[section][item.id];
+    let selectedText="—";
+    if(sel!==undefined) selectedText = grammarMode ? item.q[sel] : item.options[sel];
+    const correctText = grammarMode ? item.q[item.correct] : item.options[item.correct];
+    el.innerHTML=`<strong>Student:</strong> ${esc(selectedText)}<br><strong>Answer:</strong> ${esc(correctText)}`;
+  }
+
+  function norm(s){
+    return String(s||"").toLowerCase().replace(/[’']/g,"'").replace(/[.,!?]/g,"").replace(/\s+/g," ").trim();
+  }
+  function objectiveResults(){
+    const out=[];
+    data.vocabulary.forEach(v=>{ if(state.vocab[v.id]!==undefined) out.push({section:"Vocabulary",question:v.word,student:v.options[state.vocab[v.id]],correct:v.options[v.correct],ok:state.vocab[v.id]===v.correct,topic:v.topic}); });
+    data.grammar.forEach((g,i)=>{ if(state.grammar[g.id]!==undefined) out.push({section:"Sentences",question:`Which sounds right? ${i+1}`,student:g.q[state.grammar[g.id]],correct:g.q[g.correct],ok:state.grammar[g.id]===g.correct,topic:g.topic}); });
+    data.gaps.forEach(g=>{ if(state.gaps[g.id]!==undefined) out.push({section:"Complete the sentence",question:g.text,student:g.options[state.gaps[g.id]],correct:g.options[g.correct],ok:state.gaps[g.id]===g.correct,topic:g.topic}); });
+    if(state.reading.q1!=="") out.push({section:"Reading",question:"Why did Emma move?",student:["to study","for a new job","because of her family"][Number(state.reading.q1)],correct:"for a new job",ok:Number(state.reading.q1)===1,topic:"reading details"});
+    if(state.reading.q3!=="") out.push({section:"Reading",question:"Emma speaks Dutch at work every day.",student:["True","False"][Number(state.reading.q3)],correct:"False",ok:Number(state.reading.q3)===1,topic:"reading details"});
+    data.sentenceBuilders.forEach(b=>{
+      const arr=state.builders[b.id]||[];
+      if(arr.length){
+        const built=arr.map(i=>b.tokens[i]).join(" ");
+        out.push({section:"Sentence building",question:"Build the sentence",student:built,correct:b.answer,ok:norm(built)===norm(b.answer),topic:b.topic});
+      }
+    });
+    return out;
+  }
+  function mistakes(){
+    return objectiveResults().filter(x=>!x.ok);
+  }
+
+  function updateCheckSummary(){
+    const el=document.getElementById("checkSummary");
+    if(!el)return;
+    const categories = [
+      ["About you",[state.about.name,state.about.city,state.about.workStudy,state.about.freeTime,state.about.whyEnglish].filter(Boolean).length+"/5 prompts completed"],
+      ["Vocabulary",`${Object.keys(state.vocab).length}/${data.vocabulary.length} answered`],
+      ["Sentences",`${Object.keys(state.grammar).length+Object.keys(state.gaps).length}/${data.grammar.length+data.gaps.length} answered`],
+      ["Reading",`${[state.reading.q1,state.reading.q2,state.reading.q3,state.reading.q4,state.reading.q5].filter(x=>x!=="").length}/5 answered`],
+      ["Writing",state.writing.trim()?`${countWords(state.writing)} words`:"not written yet"]
+    ];
+    el.innerHTML=categories.map(([a,b])=>`<div class="summary-item"><strong>${a}</strong><div class="muted">${b}</div></div>`).join("") + teacherCheckHTML();
+  }
+
+  function teacherCheckHTML(){
+    const res=objectiveResults();
+    const open = [
+      ["About — free time",state.about.freeTime],
+      ["About — why English",state.about.whyEnglish],
+      ["Reading — meeting people",state.reading.q2],
+      ["Reading — change",state.reading.q4],
+      ["Reading — move to a new city",state.reading.q5],
+      ["Weekend writing",state.writing],
+      ["Challenge",state.challenge.skipped?"[skipped]":state.challenge.answer]
+    ];
+    return `<div class="teacher-only" style="margin-top:28px">
+      <h3>Teacher check</h3>
+      <div class="summary-list">
+        ${res.map((r,i)=>`<div class="summary-item">
+          <div><strong>${esc(r.section)}:</strong> ${esc(r.question)}</div>
+          <div>Student: ${esc(r.student)}</div>
+          <div>Answer: ${esc(r.correct)}</div>
+          <span class="status ${r.ok?"ok":"attn"}">${r.ok?"correct":"needs attention"}</span>
+          <input class="teacher-note-input" data-note-id="obj-${i}" type="text" placeholder="Teacher note" value="${esc(state.teacherNotes["obj-"+i]||"")}">
+        </div>`).join("")}
+        ${open.map((r,i)=>`<div class="summary-item"><strong>${esc(r[0])}</strong><div>${esc(r[1]||"—")}</div>
+          <input class="teacher-note-input" data-note-id="open-${i}" type="text" placeholder="Teacher note" value="${esc(state.teacherNotes["open-"+i]||"")}"></div>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  function completionCount(){
+    let done=0,total=0;
+    const yes=v=>{total++; if(v!=="" && v!==undefined && v!==null && !(Array.isArray(v)&&!v.length)) done++};
+    Object.values(state.about).forEach(yes);
+    Object.values(state.quick).forEach(yes);
+    data.vocabulary.forEach(v=>yes(state.vocab[v.id]));
+    data.grammar.forEach(g=>yes(state.grammar[g.id]));
+    data.gaps.forEach(g=>yes(state.gaps[g.id]));
+    Object.values(state.reading).forEach(yes);
+    data.sentenceBuilders.forEach(b=>yes(state.builders[b.id]));
+    data.fixes.forEach(f=>yes(state.fixes[f.id]));
+    yes(state.writing);
+    total++; if(state.challenge.skipped || state.challenge.answer.trim()) done++;
+    return {done,total};
+  }
+
+  function updateTeacherSummary(){
+    const el=document.getElementById("teacherSummary"); if(!el)return;
+    const res=objectiveResults(), correct=res.filter(x=>x.ok).length, m=mistakes();
+    const areas=[...new Set(m.map(x=>x.topic))];
+    const c=completionCount();
+    el.innerHTML=`
+      <div class="grid grid-2" style="margin-top:28px">
+        <div class="card"><h3>Completed</h3><p style="font-size:2rem;margin:.5rem 0">${c.done} / ${c.total}</p></div>
+        <div class="card"><h3>Correct answers</h3><p style="font-size:2rem;margin:.5rem 0">${correct} / ${res.length||0}</p><p class="muted">Only objectively checkable tasks.</p></div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Needs another look</h3>
+        <div class="words">${areas.length?areas.map(a=>`<span class="chip">${esc(a)}</span>`).join(""):`<span class="muted">No objective mistakes recorded yet.</span>`}</div>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>Student's own writing</h3>
+        <div class="summary-list">
+          <div class="summary-item"><strong>About you</strong><div>${esc(state.about.freeTime||"—")}</div><div>${esc(state.about.whyEnglish||"—")}</div></div>
+          <div class="summary-item"><strong>Reading open answer</strong><div>${esc(state.reading.q4||"—")}</div><div>${esc(state.reading.q5||"—")}</div></div>
+          <div class="summary-item"><strong>Weekend paragraph</strong><div>${esc(state.writing||"—")}</div></div>
+          <div class="summary-item"><strong>Challenge</strong><div>${state.challenge.skipped?"[skipped]":esc(state.challenge.answer||"—")}</div></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="copyResults">Copy lesson results</button>
+        <button class="secondary" id="downloadResults">Download as .txt</button>
+        <button class="secondary danger" id="resetLesson">Start new lesson</button>
+      </div>
+    `;
+    bindTeacherSummaryActions();
+  }
+
+  function resultsText(){
+    const m=mistakes(), areas=[...new Set(m.map(x=>x.topic))];
+    return `Student: ${state.about.name||"—"}
+
+About:
+City: ${state.about.city||"—"}
+Work/study: ${state.about.workStudy||"—"}
+Free time: ${state.about.freeTime||"—"}
+Why English: ${state.about.whyEnglish||"—"}
+
+Multiple choice:
+${objectiveResults().map(r=>`- ${r.section}: ${r.student} ${r.ok?"[ok]":"[needs attention]"}`).join("\n")}
+
+Mistakes:
+${m.length?m.map(r=>`- ${r.question}\n  Student: ${r.student}\n  Answer: ${r.correct}\n  Topic: ${r.topic}`).join("\n"):"—"}
+
+Reading:
+Q2: ${state.reading.q2||"—"}
+Q4: ${state.reading.q4||"—"}
+Q5: ${state.reading.q5||"—"}
+
+Writing:
+${state.writing||"—"}
+
+Challenge:
+${state.challenge.skipped?"[skipped]":state.challenge.answer||"—"}
+
+Possible focus:
+${areas.length?areas.join(", "):"—"}
+
+Session started: ${state.sessionStarted}`;
+  }
+
+  function bindTeacherSummaryActions(){
+    const copy=document.getElementById("copyResults");
+    if(copy) copy.onclick=async()=>{ await navigator.clipboard.writeText(resultsText()); alert("Lesson results copied."); };
+    const dl=document.getElementById("downloadResults");
+    if(dl) dl.onclick=()=>{
+      const blob=new Blob([resultsText()],{type:"text/plain;charset=utf-8"});
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download=`lesson-results-${(state.about.name||"student").replace(/\s+/g,"-").toLowerCase()}.txt`;
+      a.click(); URL.revokeObjectURL(a.href);
+    };
+    const reset=document.getElementById("resetLesson");
+    if(reset) reset.onclick=()=>{
+      if(confirm("This will delete all saved answers from this lesson. Continue?")){
+        localStorage.removeItem(STORAGE_KEY); state=defaultState(); render(); window.scrollTo({top:0,behavior:"smooth"});
+      }
+    };
+  }
+
+  document.getElementById("teacherToggle").addEventListener("click",()=>{
+    document.body.classList.toggle("teacher");
+    document.getElementById("teacherToggle").classList.toggle("active",document.body.classList.contains("teacher"));
+    updateCheckSummary(); updateTeacherPanels(); updateTeacherSummary();
+    document.querySelectorAll(".teacher-note-input").forEach(inp=>{
+      inp.addEventListener("input",()=>{
+        state.teacherNotes[inp.dataset.noteId]=inp.value; saveState();
+      });
+    });
+  });
+
+  document.getElementById("summaryToggle").addEventListener("click",()=>{
+    const box=document.getElementById("teacherSummary");
+    box.classList.toggle("show");
+    if(box.classList.contains("show")) document.getElementById("teacher").scrollIntoView({behavior:"smooth"});
+  });
+
+  function updateDots(){
+    const d=document.getElementById("dots");
+    d.innerHTML=sections.map((s,i)=>`<a href="#${s[0]}" data-dot="${s[0]}">${String(i+1).padStart(2,"0")}</a>`).join("");
+  }
+
+  function observeSections(){
+    const obs=new IntersectionObserver(entries=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          document.querySelectorAll(".fade").forEach(x=>{ if(x===e.target) x.classList.add("in")});
+          document.querySelectorAll(".dots a").forEach(a=>a.classList.toggle("active",a.dataset.dot===e.target.id));
+        }
+      })
+    },{threshold:.35});
+    document.querySelectorAll(".slide").forEach(s=>obs.observe(s));
+  }
+
+  window.addEventListener("scroll",()=>{
+    const h=document.documentElement;
+    const pct=(h.scrollTop)/(h.scrollHeight-h.clientHeight)*100;
+    document.getElementById("progress").style.width=Math.max(0,Math.min(100,pct))+"%";
+  });
+
+  // Keep teacher notes saved after Check rerenders
+  document.addEventListener("input",e=>{
+    if(e.target.classList.contains("teacher-note-input")){
+      state.teacherNotes[e.target.dataset.noteId]=e.target.value; saveState();
+    }
+  });
+
+  render();
+  </script>
+</body>
+</html>
